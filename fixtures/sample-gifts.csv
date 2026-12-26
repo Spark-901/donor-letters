@@ -1,0 +1,11 @@
+donor_name,address_line1,address_line2,city,state,postal_code,gift_date,amount,goods_services_value,goods_services_description
+Marisol Quintanilla-Reyes,12 Example Street,,Memphis,TN,38100,2026-03-05,250.00,,
+Theodore Okonkwo-Baptiste,88 Sample Lane,Apt 4B,Memphis,TN,38100,2026-01-15,100.00,,
+Theodore Okonkwo-Baptiste,88 Sample Lane,Apt 4B,Memphis,TN,38100,2026-07-04,25.50,,
+Theodore Okonkwo-Baptiste,88 Sample Lane,Apt 4B,Memphis,TN,38100,2026-11-20,"1,500.00",,
+Callum Abernathy-Voss,301 Fictional Road,,Bartlett,TN,38100,2026-04-18,250.00,60.00,Spring gala dinner (1 seat)
+Callum Abernathy-Voss,301 Fictional Road,,Bartlett,TN,38100,2026-09-02,100.00,,
+"O'Malley-Nakagawa & <Daughters> Fund","1 Imaginary Plaza, Floor 3",,Collierville,TN,38100,2026-05-22,"2,000.00",,
+Priya Venkataraghavan,7 Placeholder Court,,Germantown,TN,38199,2026-06-01,75.00,,
+Priya Venkataraghavan,7 Placeholder Court,,Germantown,TN,38199,2025-12-28,40.00,,
+Priya Venkataraghavan,19 Pretend Boulevard,,Cordova,TN,38100,2026-10-30,60.00,,

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+# Real donor data must never be committed. Only synthetic files in fixtures/ are tracked.
+*.csv
+!fixtures/*.csv

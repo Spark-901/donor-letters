@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Donor Letters: year-end acknowledgment letters</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="app-header">
+        <h1>Donor Letters</h1>
+        <p class="lede">
+          Upload a spreadsheet of gifts, get one year-end acknowledgment letter per donor, and print
+          them or save them as a PDF.
+        </p>
+      </header>
+
+      <section class="callout callout-privacy" aria-label="Privacy">
+        <strong>Your data stays on this computer.</strong>
+        Everything happens inside this browser tab. Nothing is uploaded, nothing is saved, and
+        closing the tab erases it.
+      </section>
+
+      <section class="callout callout-warning" aria-label="Wording notice">
+        <strong>Have your own advisor confirm the wording before you send anything.</strong>
+        The letter text below is a starting point only. This tool does not give legal or tax advice
+        and makes no claim that its letters meet IRS or state requirements. Your accountant or
+        attorney must review the wording for your organization. If your organization is not a
+        501(c)(3), edit the wording to match.
+      </section>
+
+      <form id="letter-form" novalidate>
+        <fieldset>
+          <legend>1. Your organization</legend>
+          <div class="grid">
+            <label>
+              Legal name
+              <input id="org-legal-name" type="text" autocomplete="off" required />
+            </label>
+            <label>
+              EIN
+              <input id="org-ein" type="text" autocomplete="off" placeholder="12-3456789" required />
+            </label>
+            <label class="span-2">
+              Mailing address <span class="hint">(optional, shown under the name)</span>
+              <textarea id="org-address" rows="2" autocomplete="off"></textarea>
+            </label>
+            <label>
+              Signer name
+              <input id="org-signer-name" type="text" autocomplete="off" required />
+            </label>
+            <label>
+              Signer title
+              <input id="org-signer-title" type="text" autocomplete="off" required />
+            </label>
+            <label>
+              Tax year
+              <input id="org-tax-year" type="text" inputmode="numeric" autocomplete="off" required />
+            </label>
+            <label>
+              Date on the letter
+              <input id="org-letter-date" type="date" required />
+            </label>
+            <label class="span-2">
+              Logo <span class="hint">(optional; PNG, JPEG, GIF or WebP under 1 MB)</span>
+              <input id="org-logo" type="file" accept="image/png,image/jpeg,image/gif,image/webp" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Your gifts</legend>
+          <label>
+            CSV file of gifts
+            <input id="gifts-csv" type="file" accept=".csv,text/csv" />
+          </label>
+          <p class="hint">
+            Required columns: <code>donor_name</code>, <code>address_line1</code>,
+            <code>city</code>, <code>state</code>, <code>postal_code</code>,
+            <code>gift_date</code>, <code>amount</code>. Optional: <code>address_line2</code>,
+            <code>goods_services_value</code>, <code>goods_services_description</code>. One row per
+            gift.
+          </p>
+          <p>
+            <button type="button" id="load-sample" class="button-secondary">
+              Try it with made-up sample data
+            </button>
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Letter wording</legend>
+          <label>
+            Letter body
+            <textarea id="template-body" rows="14" spellcheck="true"></textarea>
+          </label>
+          <label>
+            Statement used when the donor received nothing in exchange
+            <textarea id="template-no-goods" rows="2" spellcheck="true"></textarea>
+          </label>
+          <label>
+            Statement used when the donor received goods or services
+            <textarea id="template-goods" rows="4" spellcheck="true"></textarea>
+          </label>
+          <p class="hint">
+            Leave a blank line between paragraphs. Merge fields: <span id="merge-field-list"></span>
+          </p>
+          <p>
+            <button type="button" id="reset-wording" class="button-secondary">
+              Reset wording to default
+            </button>
+          </p>
+        </fieldset>
+
+        <p class="actions">
+          <button type="submit" id="generate">Generate letters</button>
+          <button type="button" id="print" disabled>Print or save as PDF</button>
+        </p>
+      </form>
+
+      <section id="status" class="status" aria-live="polite"></section>
+    </div>
+
+    <main id="letters" class="letters" aria-label="Letter preview"></main>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
