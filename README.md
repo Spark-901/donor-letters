@@ -175,7 +175,7 @@ One runtime dependency: [Zod](https://zod.dev).
 
 ## License
 
-**TODO: no license has been chosen yet.** Until one is added, this code is not licensed for reuse.
+Apache-2.0. Free to use, copy, modify and distribute. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ---
 

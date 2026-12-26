@@ -21,6 +21,6 @@ A Spark901 tool: browser-only year-end donor acknowledgment letters. CSV in, pri
 - **Deterministic output.** No clock, locale or randomness in `src/` outside `main.ts`. Changes to letters show up as diffs in `tests/golden/`; update with `npm run test:update-golden` and review the diff.
 - **TypeScript strict.** No `any`, no `@ts-ignore`, no `as` assertions (ESLint enforces all three). Validate all outside input with Zod in `src/schema.ts` or `src/settings.ts`.
 - **Wording notice stays.** The advisor-review notice in the page and README is not optional.
-- **License is undecided.** Do not add one without the owner choosing it.
+- **License is Apache-2.0** (owner's choice, 2026-12-26). Keep `LICENSE` and `NOTICE`; do not change the license without the owner.
 - Done means `npm run lint`, `npm run type-check`, `npm test` and `npm run build` all pass.
 - Nothing is pushed or published without the owner's explicit go.
