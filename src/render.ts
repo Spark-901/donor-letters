@@ -82,6 +82,7 @@ function mergeValues(
   templates: LetterTemplates,
 ): Map<string, string> {
   const values = new Map<string, string>([
+    ["salutation", letter.salutation],
     ["donor_name", letter.donorName],
     ["org_name", organization.legalName],
     ["ein", organization.ein],

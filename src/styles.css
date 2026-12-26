@@ -95,6 +95,7 @@ label {
 
 input[type="text"],
 input[type="date"],
+select,
 textarea {
   display: block;
   width: 100%;
@@ -117,6 +118,11 @@ input[type="file"] {
 
 textarea {
   resize: vertical;
+}
+
+.inline-file {
+  margin: 0;
+  font-weight: 600;
 }
 
 .hint {

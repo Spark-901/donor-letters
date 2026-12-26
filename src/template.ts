@@ -8,6 +8,7 @@ export const GIFT_TABLE_FIELD = "gift_table";
 
 /** Fields usable in the letter body. */
 export const BODY_FIELDS = [
+  "salutation",
   "donor_name",
   "org_name",
   "ein",
@@ -24,6 +25,7 @@ export const BODY_FIELDS = [
 
 /** Fields usable inside the two goods-or-services statements. */
 export const STATEMENT_FIELDS = [
+  "salutation",
   "donor_name",
   "org_name",
   "tax_year",
@@ -46,7 +48,7 @@ export interface LetterTemplates {
  */
 export const DEFAULT_TEMPLATES: LetterTemplates = {
   body: [
-    "Dear {{donor_name}},",
+    "Dear {{salutation}},",
     "Thank you for your generous support of {{org_name}} during {{tax_year}}. This letter acknowledges the contributions we received from you, listed below.",
     "{{gift_table}}",
     "{{goods_services_statement}}",

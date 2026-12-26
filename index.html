@@ -77,11 +77,13 @@
             <input id="gifts-csv" type="file" accept=".csv,text/csv" />
           </label>
           <p class="hint">
-            Required columns: <code>donor_name</code>, <code>address_line1</code>,
-            <code>city</code>, <code>state</code>, <code>postal_code</code>,
-            <code>gift_date</code>, <code>amount</code>. Optional: <code>address_line2</code>,
-            <code>goods_services_value</code>, <code>goods_services_description</code>. One row per
-            gift.
+            One row per gift. Required columns: <code>donor_name</code>, <code>gift_date</code>,
+            <code>amount</code>, and the donor's address, either as one <code>address</code> column
+            or as <code>address_line1</code>, <code>city</code>, <code>state</code>,
+            <code>postal_code</code>. Optional: <code>address_line2</code>,
+            <code>salutation</code>, <code>goods_services_value</code>,
+            <code>goods_services_description</code>. Common names like <code>Name</code>,
+            <code>Zip</code> and <code>Date</code> are understood too.
           </p>
           <p>
             <button type="button" id="load-sample" class="button-secondary">
@@ -112,6 +114,52 @@
               Reset wording to default
             </button>
           </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. Options</legend>
+          <div class="grid">
+            <label class="span-2">
+              If a gift row has a problem
+              <select id="option-row-problems">
+                <option value="block">Stop and make no letters until it is fixed (safest)</option>
+                <option value="skip">Leave that row out, list it, and make the other letters</option>
+              </select>
+            </label>
+            <label class="span-2">
+              Treat rows as the same donor when
+              <select id="option-donor-match">
+                <option value="name-and-address">Name and address both match (safest)</option>
+                <option value="name">The name matches, even if the address differs</option>
+              </select>
+            </label>
+            <label class="span-2">
+              If a gift is dated outside the tax year
+              <select id="option-outside-year">
+                <option value="skip">Leave it out and list the rows</option>
+                <option value="block">Stop and make no letters until it is fixed</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Save your setup for next time <span class="hint">(optional)</span></legend>
+          <p class="hint">
+            This page remembers nothing. To avoid retyping, save your organization details, wording
+            and options to a small file on your own computer and load it next time. The file never
+            contains donor data.
+          </p>
+          <p class="actions">
+            <button type="button" id="save-settings" class="button-secondary">
+              Save settings file
+            </button>
+            <label class="inline-file">
+              Load settings file
+              <input id="load-settings" type="file" accept=".json,application/json" />
+            </label>
+          </p>
+          <p class="hint" id="settings-note"></p>
         </fieldset>
 
         <p class="actions">

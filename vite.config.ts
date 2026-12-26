@@ -1,23 +1,9 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { CSP_META } from "./csp.ts";
 
-/**
- * Content-Security-Policy for the built app. `connect-src 'none'` makes the
- * browser itself refuse any network request the page might try to make, so
- * "data never leaves the browser" is enforced, not just promised.
- *
- * Applied at build time only: the Vite dev server needs a websocket and
- * injected styles for hot reload.
- */
-const CSP = [
-  "default-src 'none'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self' data:",
-  "connect-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-].join("; ");
+// The policy is applied at build time only: the Vite dev server needs a
+// websocket and injected styles for hot reload.
 
 function cspPlugin(): Plugin {
   return {
@@ -29,7 +15,7 @@ function cspPlugin(): Plugin {
         tags: [
           {
             tag: "meta",
-            attrs: { "http-equiv": "Content-Security-Policy", content: CSP },
+            attrs: { "http-equiv": "Content-Security-Policy", content: CSP_META },
             injectTo: "head-prepend",
           },
         ],

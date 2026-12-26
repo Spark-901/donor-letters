@@ -6,7 +6,8 @@
 import sampleCsv from "../fixtures/sample-gifts.csv?raw";
 import { generate } from "./generate";
 import { renderProblems } from "./render";
-import type { OrganizationInput } from "./schema";
+import { optionsSchema, type Options } from "./schema";
+import { parseSettings, serializeSettings, type Settings } from "./settings";
 import { BODY_FIELDS, DEFAULT_TEMPLATES } from "./template";
 import { formatCents } from "./values";
 
@@ -31,6 +32,12 @@ const csvInput = byId("gifts-csv", HTMLInputElement);
 const templateBody = byId("template-body", HTMLTextAreaElement);
 const templateNoGoods = byId("template-no-goods", HTMLTextAreaElement);
 const templateGoods = byId("template-goods", HTMLTextAreaElement);
+const optionRowProblems = byId("option-row-problems", HTMLSelectElement);
+const optionDonorMatch = byId("option-donor-match", HTMLSelectElement);
+const optionOutsideYear = byId("option-outside-year", HTMLSelectElement);
+const saveSettingsButton = byId("save-settings", HTMLButtonElement);
+const loadSettingsInput = byId("load-settings", HTMLInputElement);
+const settingsNote = byId("settings-note", HTMLParagraphElement);
 const mergeFieldList = byId("merge-field-list", HTMLSpanElement);
 const loadSampleButton = byId("load-sample", HTMLButtonElement);
 const resetWordingButton = byId("reset-wording", HTMLButtonElement);
@@ -40,6 +47,58 @@ const letters = byId("letters", HTMLElement);
 
 /** Set by "Try it with made-up sample data"; cleared when a real file is chosen. */
 let useSampleCsv = false;
+
+/** Logo that came from a loaded settings file; used when no logo file is chosen. */
+let settingsLogoDataUrl = "";
+
+function readOptions(): Options {
+  // The <select> values are fixed in index.html; the schema still checks them.
+  return optionsSchema.parse({
+    rowProblems: optionRowProblems.value,
+    donorMatch: optionDonorMatch.value,
+    outsideYear: optionOutsideYear.value,
+  });
+}
+
+async function readSettings(): Promise<Settings> {
+  const logoFile = logoInput.files?.item(0) ?? null;
+  return {
+    organization: {
+      legalName: legalName.value,
+      ein: ein.value,
+      address: address.value,
+      signerName: signerName.value,
+      signerTitle: signerTitle.value,
+      taxYear: taxYear.value,
+      letterDate: letterDate.value,
+      logoDataUrl: logoFile === null ? settingsLogoDataUrl : await readAsDataUrl(logoFile),
+    },
+    templates: {
+      body: templateBody.value,
+      noGoodsStatement: templateNoGoods.value,
+      goodsStatement: templateGoods.value,
+    },
+    options: readOptions(),
+  };
+}
+
+function applySettings(settings: Settings): void {
+  legalName.value = settings.organization.legalName;
+  ein.value = settings.organization.ein;
+  address.value = settings.organization.address;
+  signerName.value = settings.organization.signerName;
+  signerTitle.value = settings.organization.signerTitle;
+  taxYear.value = settings.organization.taxYear;
+  letterDate.value = settings.organization.letterDate;
+  settingsLogoDataUrl = settings.organization.logoDataUrl;
+  logoInput.value = "";
+  templateBody.value = settings.templates.body;
+  templateNoGoods.value = settings.templates.noGoodsStatement;
+  templateGoods.value = settings.templates.goodsStatement;
+  optionRowProblems.value = settings.options.rowProblems;
+  optionDonorMatch.value = settings.options.donorMatch;
+  optionOutsideYear.value = settings.options.outsideYear;
+}
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -106,27 +165,8 @@ async function run(): Promise<void> {
     return;
   }
 
-  const logoFile = logoInput.files?.item(0) ?? null;
-  const organization: OrganizationInput = {
-    legalName: legalName.value,
-    ein: ein.value,
-    address: address.value,
-    signerName: signerName.value,
-    signerTitle: signerTitle.value,
-    taxYear: taxYear.value,
-    letterDate: letterDate.value,
-    logoDataUrl: logoFile === null ? "" : await readAsDataUrl(logoFile),
-  };
-
-  const result = generate({
-    csvText,
-    organization,
-    templates: {
-      body: templateBody.value,
-      noGoodsStatement: templateNoGoods.value,
-      goodsStatement: templateGoods.value,
-    },
-  });
+  const settings = await readSettings();
+  const result = generate({ csvText, ...settings });
 
   if (!result.ok) {
     const count = result.problems.length;
@@ -159,6 +199,10 @@ async function run(): Promise<void> {
       list.append(item);
     }
     noticeBox.append(list);
+    if (result.skipped.length > 0) {
+      // renderProblems escapes every value; see src/render.ts.
+      noticeBox.insertAdjacentHTML("beforeend", renderProblems(result.skipped));
+    }
   }
 
   // renderLetters escapes every value; see src/render.ts.
@@ -189,12 +233,62 @@ loadSampleButton.addEventListener("click", () => {
   signerTitle.value = "Executive Director";
   taxYear.value = "2026";
   letterDate.value = "2027-01-15";
+  logoInput.value = "";
+  settingsLogoDataUrl = "";
   csvInput.value = "";
   useSampleCsv = true;
   form.requestSubmit();
 });
 
 resetWordingButton.addEventListener("click", setWording);
+
+saveSettingsButton.addEventListener("click", () => {
+  readSettings()
+    .then((settings) => {
+      // A download made in the page itself: nothing is sent anywhere.
+      const blob = new Blob([serializeSettings(settings)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "donor-letters-settings.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      settingsNote.textContent = "Settings file saved to your downloads folder.";
+    })
+    .catch((error: unknown) => {
+      settingsNote.textContent =
+        error instanceof Error ? error.message : "The settings file could not be made.";
+    });
+});
+
+loadSettingsInput.addEventListener("change", () => {
+  const file = loadSettingsInput.files?.item(0) ?? null;
+  if (file === null) {
+    return;
+  }
+  file
+    .text()
+    .then((fileText) => {
+      const parsed = parseSettings(fileText);
+      if (!parsed.ok) {
+        settingsNote.textContent = parsed.message;
+        return;
+      }
+      applySettings(parsed.settings);
+      settingsNote.textContent =
+        parsed.settings.organization.logoDataUrl === ""
+          ? "Settings loaded. Check the tax year and letter date, then choose your gifts file."
+          : "Settings loaded, including your logo. Check the tax year and letter date, then choose your gifts file.";
+    })
+    .catch(() => {
+      settingsNote.textContent = "That file could not be read.";
+    });
+});
+
+logoInput.addEventListener("change", () => {
+  // Choosing a new logo file replaces one that came from a settings file.
+  settingsLogoDataUrl = "";
+});
 
 printButton.addEventListener("click", () => {
   window.print();
